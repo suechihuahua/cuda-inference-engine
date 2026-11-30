@@ -1,0 +1,27 @@
+# Build output
+build/
+*.o
+*.out
+a.out
+
+# Profiler reports (large; commit screenshots/summaries instead)
+*.ncu-rep
+*.nsys-rep
+*.sqlite
+
+# Datasets and model weights (download with a script, don't commit)
+data/
+weights/
+*.pt
+*.pth
+*.bin
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+.venv/
