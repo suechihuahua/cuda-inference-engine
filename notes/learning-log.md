@@ -1,6 +1,5 @@
 # Learning log
 
-One entry per session. Keep it short; future-you reads this on 6 Jan after the trip.
 
 ## Template
 ### YYYY-MM-DD
@@ -10,3 +9,5 @@ One entry per session. Keep it short; future-you reads this on 6 Jan after the t
 - **Next:** 
 
 ---
+### 12-1-2026
+-**Did: Learnt cuda functions, built-in variables and keywords. Actively working on vector_add function**
