@@ -23,3 +23,5 @@ add_compile_options($<$<COMPILE_LANGUAGE:CUDA>:-lineinfo>)
 # One executable per kernel for now. Add new ones here.
 add_executable(vector_add src/vector_add.cu)
 target_include_directories(vector_add PRIVATE include)
+add_executable(greyscale src/greyscale.cu)
+target_include_directories(greyscale PRIVATE include)
