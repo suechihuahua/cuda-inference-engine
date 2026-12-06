@@ -31,14 +31,13 @@ cmake --build build -j
 ## Progress
 | Week | Kernel / feature | Status | Notes |
 |---|---|---|---|
-| 1 | vector add | ✅ | |
-| 1 | SAXPY | ✅| |
+| 1 | vector add | ✅ | 621 GB/s (~90% of peak) |
+| 1 | SAXPY | ✅ | |
 | 1 | greyscale (2D grid) | ✅ | |
-| 1 | matmul, naive | ✅ | ___ GFLOP/s at 1024 × 1024 |
-| 1 | sum reduction | ⬜ | |
-| 1 | histogram | ⬜ | |
-| 2 | GPU sort vs CPU hybrid sort | ⬜ | |
-| 2 | matmul naive / tiled | ⬜ | |
+| 1 | matmul, naive | ✅ | 1841 GFLOP/s at 1024 × 1024 |
+| 2 | matmul, tiled (shared memory) | ⬜ | goal: beat 1841 GFLOP/s |
+| 2 | sum reduction | ⬜ | |
+| 2 | histogram | ⬜ | |
 | 3 | matmul vs cuBLAS | ⬜ | |
 | 3 | MLP on MNIST | ⬜ | |
 | 4 | CNN on CIFAR-10 | ⬜ | |
