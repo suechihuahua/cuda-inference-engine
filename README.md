@@ -14,8 +14,8 @@ A small deep-learning inference engine written from scratch in CUDA C++: custom 
 |---|---|
 | GPU | RTX 5070 (12 GB) |
 | OS | Windows 11 + WSL2 Ubuntu 24.04 |
-| Driver | _fill in_ |
-| CUDA Toolkit | _fill in (`nvcc --version`)_ |
+| Driver | 621.40 (supports CUDA 13.5) |
+| CUDA Toolkit | 13.3 |
 
 ## Build and run
 ```bash
