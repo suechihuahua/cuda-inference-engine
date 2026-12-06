@@ -22,13 +22,19 @@ A small deep-learning inference engine written from scratch in CUDA C++: custom 
 cmake -B build
 cmake --build build -j
 ./build/vector_add
+./build/vector_add
+./build/saxpy
+./build/greyscale
+./build/matmul        # or ./build/matmul 2048
 ```
 
 ## Progress
 | Week | Kernel / feature | Status | Notes |
 |---|---|---|---|
-| 1 | vector add | ⬜ | |
-| 1 | SAXPY | ⬜ | |
+| 1 | vector add | ✅ | |
+| 1 | SAXPY | ✅| |
+| 1 | greyscale (2D grid) | ✅ | |
+| 1 | matmul, naive | ✅ | ___ GFLOP/s at 1024 × 1024 |
 | 1 | sum reduction | ⬜ | |
 | 1 | histogram | ⬜ | |
 | 2 | GPU sort vs CPU hybrid sort | ⬜ | |
