@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "cuda_check.cuh"
+#include "gpu_timer.cuh"
 
 // GPU: each thread adds one element.
 __global__ 
