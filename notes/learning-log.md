@@ -20,3 +20,10 @@
 - Still memory-bound: ~672 GB/s × 4 FLOP/B ≈ 2.7 TFLOP/s ceiling
 - Lesson: missing 2nd `__syncthreads()` = race; impossible GFLOP/s = kernel didn't run
 - Next: bounds checks (5.5), compare vs cuBLAS, try `ncu` 
+
+## 2026-12-10 · Sum reduction (PMPP ch 10 intro)
+- Built `reduction.cu`: shared-mem tree reduction (block 256) + `atomicAdd` across blocks, PASS
+- 1M: 0.025 ms (167 GB/s, 52× CPU) · 16M: 0.247 ms (**272 GB/s, 79× CPU**)
+- Memory-bound (0.25 FLOP/B) → measure GB/s, ~40% of 672 GB/s peak; small N dominated by launch overhead
+- Lessons: free after last use; copy size must match destination; compiler deletes unused CPU work → print result; float can't count past 2^24
+- Next: histogram w/ atomics, matmul bounds checks
