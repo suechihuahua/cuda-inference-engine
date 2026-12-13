@@ -16,20 +16,24 @@ __global__ void matrixMulKernel(float* M, float* N, float* P, int Width) {
     int tx = threadIdx.x; int ty = threadIdx.y;
     int Row = by * TILE_WIDTH + ty;
     int Col = bx * TILE_WIDTH + tx;
-
     float Pvalue = 0;
-    for (int ph = 0; ph < Width / TILE_WIDTH; ++ph) {
-        Mds[ty][tx] = M[Row * Width + ph * TILE_WIDTH + tx];
-        Nds[ty][tx] = N[(ph * TILE_WIDTH + ty) * Width + Col];
+    int numPhases = (Width + TILE_WIDTH - 1) / TILE_WIDTH;   
+    for (int ph = 0; ph < numPhases; ++ph) {
+        int mCol = ph * TILE_WIDTH + tx;
+        int nRow = ph * TILE_WIDTH + ty;
+        Mds[ty][tx] = (Row < Width && mCol < Width) ? M[Row * Width + mCol] : 0.0f;
+        Nds[ty][tx] = (nRow < Width && Col < Width) ? N[nRow * Width + Col] : 0.0f;
         __syncthreads();
         for (int k = 0; k < TILE_WIDTH; ++k)
             Pvalue += Mds[ty][k] * Nds[k][tx];
         __syncthreads();
     }
-    P[Row * Width + Col] = Pvalue;
+    if (Row < Width && Col < Width)                          
+        P[Row * Width + Col] = Pvalue;
 }
+
 int main() {
-    int width = 1024;            
+    int width = 1000;            
     int size = width * width;
     std::vector<float> M(size), N(size), P(size);
     for (int i = 0; i < size; i++) {
