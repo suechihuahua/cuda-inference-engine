@@ -27,3 +27,12 @@
 - Memory-bound (0.25 FLOP/B) → measure GB/s, ~40% of 672 GB/s peak; small N dominated by launch overhead
 - Lessons: free after last use; copy size must match destination; compiler deletes unused CPU work → print result; float can't count past 2^24
 - Next: histogram w/ atomics, matmul bounds checks
+
+## Sun 13 Dec 2026: tiled matmul bounds checks
+- Did: added bounds checks to the tiled matmul (PMPP 5.5): round numPhases up,
+  load 0.0f for out-of-range tile elements, only write P when Row/Col < Width.
+- Result: width 1000, TILE 16 → 0.717 ms, 2791 GFLOP/s, 865x vs CPU, PASS.
+  Naive was ~1841 GFLOP/s at 1024, so roughly 1.5x (different sizes, not a fair comparison yet).
+- Confusing: why padding with 0 keeps the sum correct; why __syncthreads()
+  can't sit inside an if (every thread in the block must reach it).
+- Next: tiled at 1024 (fair comparison), try TILE 32, histogram.
