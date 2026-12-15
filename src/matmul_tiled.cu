@@ -90,5 +90,5 @@ int main() {
     CUDA_CHECK(cudaFree(M_d));
     CUDA_CHECK(cudaFree(N_d));
     CUDA_CHECK(cudaFree(P_d));
-    return 0;
+    return pass ? 0 : 1;  
 }

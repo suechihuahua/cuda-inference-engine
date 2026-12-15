@@ -63,11 +63,8 @@ int main(){
 
     std::cout << "Sum: " << p << " (expected " << N << ")\n";
 
-    if (std::fabs(result_CPU - p) < 1e-3 * result_CPU) {   // within 0.1%
-        std::cout << "Success: GPU and CPU results match!\n";
-    } else {
-        std::cout << "Error: GPU and CPU results do not match!\n";
-    }
+    bool pass = std::fabs(result_CPU - p) < 1e-3 * result_CPU;   // within 0.1%
+    std::cout << "reduce N=" << N << " | " << (pass ? "PASS" : "FAIL") << "\n";
     
     TimeStats t = timeGPU([&] {
         cudaMemset(P_d, 0, sizeof(float));                 // reset every run, or the sums pile up!
@@ -83,5 +80,5 @@ int main(){
     
     CUDA_CHECK(cudaFree(M_d));
     CUDA_CHECK(cudaFree(P_d));
-    return 0;
+    return pass ? 0 : 1;
 }
