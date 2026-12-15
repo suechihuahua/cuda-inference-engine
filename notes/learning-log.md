@@ -36,3 +36,21 @@
 - Confusing: why padding with 0 keeps the sum correct; why __syncthreads()
   can't sit inside an if (every thread in the block must reach it).
 - Next: tiled at 1024 (fair comparison), try TILE 32, histogram.
+
+## 2026-12-15 — Histogram (PMPP ch 9)
+**Did:** made matmul_tiled + reduction return pass ? 0 : 1. Built histogram_atomics
+(26 letter bins, 16M random chars) and histogram_shared (privatized s_hist +
+grid-stride loop). Both PASS vs CPU.
+**Learned:**
+- hist[x]++ = read/add/write → threads overwrite each other (race). atomicAdd fixes it;
+  only threads hitting the SAME bin wait.
+- Global = VRAM (off-chip, slow), shared = inside each SM (fast, per block),
+  registers = per thread. A plain local var is private, not global.
+- Shared mem starts as garbage and the CPU can't memset it → threads zero it
+  (block-stride loop), then __syncthreads().
+- Rule: zero shared mem only if the first touch is += / atomicAdd, not =.
+- __syncthreads() between "write shared" and "read shared"; never inside a
+  divergent if.
+**Confused me:** visualising block-stride loops (card-dealing analogy helped),
+why atomics are still "parallel".
+**Next:** time both histograms with timeGPU, then matmul vs cuBLAS.
