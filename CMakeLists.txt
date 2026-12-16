@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
+ 
 
 # Compile for the GPU in this machine (RTX 5070 = sm_120).
 # Override if needed: cmake -B build -DCMAKE_CUDA_ARCHITECTURES=120
@@ -7,6 +8,7 @@ if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
 endif()
 
 project(cuda_inference_engine LANGUAGES CXX CUDA)
+find_package(CUDAToolkit REQUIRED)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -37,3 +39,6 @@ add_executable(histogram_atomics src/histogram_atomics.cu)
 target_include_directories(histogram_atomics PRIVATE include)
 add_executable(histogram_shared src/histogram_shared.cu)
 target_include_directories(histogram_shared PRIVATE include)
+add_executable(matmul_cublas src/matmul_cublas.cu)
+target_include_directories(matmul_cublas PRIVATE include)
+target_link_libraries(matmul_cublas PRIVATE CUDA::cublas) 
