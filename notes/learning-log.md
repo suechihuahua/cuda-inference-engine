@@ -55,23 +55,31 @@ grid-stride loop). Both PASS vs CPU.
 why atomics are still "parallel".
 **Next:** time both histograms with timeGPU, then matmul vs cuBLAS.
 
-## 2026-12-16: Histogram timing (PMPP Ch 9)
-**Did:** Added cudaEvent timing (warm-up, memset reset, start/stop) to both histogram kernels. N = 2^24 chars, 256 threads/block, kernel-only time.
+## 2026-12-16: Timing histograms + cuBLAS baseline
 
-| Version | Blocks | Time (ms) | GB/s |
+**Histogram timing** (N = 2^24 chars, 256 threads/block, kernel-only, all PASS)
+| Version | Blocks | ms | GB/s |
 |---|---|---|---|
 | atomics (global) | 65536 | 2.339 | 7.2 |
 | shared + grid-stride | 48 | 0.232 | 72 |
 | shared + grid-stride | 192 | 0.062 | ~270 |
-| shared + grid-stride | 1024 | 0.089 | 188 |
+| shared + grid-stride | 1024 | 0.089 | 188 (noisy) |
 | shared + grid-stride | **4096** | **0.050** | **333** |
 | shared + grid-stride | 262144 | 0.551 | 30 |
 
-**Learnt:**
-- Privatization gives a ~47x speedup: 16.7M contended global atomics become ~106K merge atomics.
-- There's a block-count sweet spot. Too few blocks leaves SMs idle; too many means idle threads and exploding merge atomics (coarsening, 9.6).
-- cudaEvent_t is a handle; the GPU timestamps flags in its queue. Kernel launches are async, so sync before reading the time.
-- Accumulating kernels need a reset before the timed run, or the warm-up's counts double.
-- Standard launch config: dim3 + integer round-up (N + x - 1) / x.
+**Matmul vs cuBLAS** (GFLOP/s, all PASS)
+| n | Naive | Tiled | cuBLAS |
+|---|---|---|---|
+| 1024 | 1841 | 2776 | 17431 |
+| 2048 | 2003 | (todo) | 22912 |
 
-**Next:** average over 100 launches for stable numbers; matmul vs cuBLAS.
+**Learnt**
+- cudaEvent_t is a handle. The GPU timestamps flags in its queue; launches are async, so sync before reading.
+- Warm up before timing. Reset accumulating outputs (histogram) before the timed run; Sgemm with beta = 0 overwrites, so no reset needed.
+- <<<blocks, threads>>>: 256 threads by default. Without a stride loop, blocks = (N + 255) / 256; with a grid-stride loop, tune for speed.
+- Privatization gives ~47x. Block count has a sweet spot (coarsening, PMPP 9.6).
+- cuBLAS is column-major. Pass B first so Bᵀ·Aᵀ = (AB)ᵀ reads back as AB in row-major.
+- Link with CUDA::cublas (find_package after project()). cuBLAS returns cublasStatus_t, so it needs its own CHECK macro.
+- My tiled kernel is ~16% of cuBLAS. The gap: register tiling, float4 loads, tensor cores.
+
+**Next:** tiled at 2048; tensor + Linear + ReLU; stretch goal of register tiling.
