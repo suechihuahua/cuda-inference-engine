@@ -54,3 +54,24 @@ grid-stride loop). Both PASS vs CPU.
 **Confused me:** visualising block-stride loops (card-dealing analogy helped),
 why atomics are still "parallel".
 **Next:** time both histograms with timeGPU, then matmul vs cuBLAS.
+
+## 2026-12-16: Histogram timing (PMPP Ch 9)
+**Did:** Added cudaEvent timing (warm-up, memset reset, start/stop) to both histogram kernels. N = 2^24 chars, 256 threads/block, kernel-only time.
+
+| Version | Blocks | Time (ms) | GB/s |
+|---|---|---|---|
+| atomics (global) | 65536 | 2.339 | 7.2 |
+| shared + grid-stride | 48 | 0.232 | 72 |
+| shared + grid-stride | 192 | 0.062 | ~270 |
+| shared + grid-stride | 1024 | 0.089 | 188 |
+| shared + grid-stride | **4096** | **0.050** | **333** |
+| shared + grid-stride | 262144 | 0.551 | 30 |
+
+**Learnt:**
+- Privatization gives a ~47x speedup: 16.7M contended global atomics become ~106K merge atomics.
+- There's a block-count sweet spot. Too few blocks leaves SMs idle; too many means idle threads and exploding merge atomics (coarsening, 9.6).
+- cudaEvent_t is a handle; the GPU timestamps flags in its queue. Kernel launches are async, so sync before reading the time.
+- Accumulating kernels need a reset before the timed run, or the warm-up's counts double.
+- Standard launch config: dim3 + integer round-up (N + x - 1) / x.
+
+**Next:** average over 100 launches for stable numbers; matmul vs cuBLAS.

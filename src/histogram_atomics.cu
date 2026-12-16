@@ -5,6 +5,7 @@
 #include <cstdlib>
 
 #include "cuda_check.cuh"
+#include "gpu_timer.cuh"
 
 __global__ void histogramKernel(const char* data, unsigned int length, unsigned int* histo){
     unsigned int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -34,7 +35,28 @@ int main(){
     CUDA_CHECK(cudaMemset(histo_d, 0, 26 * sizeof(unsigned int)));
 
     histogramKernel<<<(length + 255) / 256, 256>>>(data_d, length, histo_d);
+    CUDA_CHECK(cudaDeviceSynchronize());
+
+    cudaEvent_t start, stop;
+    CUDA_CHECK(cudaEventCreate(&start));
+    CUDA_CHECK(cudaEventCreate(&stop));
+
+    CUDA_CHECK(cudaMemset(histo_d, 0, 26 * sizeof(unsigned int)));
+
+    CUDA_CHECK(cudaEventRecord(start));
+    histogramKernel<<<(length + 255) / 256, 256>>>(data_d, length, histo_d);
+    CUDA_CHECK(cudaEventRecord(stop));
     CUDA_CHECK(cudaGetLastError());
+
+    CUDA_CHECK(cudaEventSynchronize(stop));
+    float ms = 0.0f;
+    CUDA_CHECK(cudaEventElapsedTime(&ms, start, stop));
+
+    double gbps = length * sizeof(char) / (ms * 1e-3) / 1e9;
+    std::cout << "time = " << ms << " ms, " << gbps << " GB/s\n";
+
+    CUDA_CHECK(cudaEventDestroy(start));
+    CUDA_CHECK(cudaEventDestroy(stop));
 
 
     CUDA_CHECK(cudaMemcpy(histo.data(), histo_d, 26 * sizeof(unsigned int), cudaMemcpyDeviceToHost));
